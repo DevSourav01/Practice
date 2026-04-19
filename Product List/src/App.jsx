@@ -8,10 +8,12 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [price, setPrice] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortingPrice, setSortingPrice] = useState(""); // Fixed typo
 
   const itemsPerPage = 10;
 
-  const filteredProducts = products.filter((product) => {
+  //Filter first
+  let filteredProducts = products.filter((product) => {
     const matchesName = product.title
       .toLowerCase()
       .includes(search.toLowerCase());
@@ -26,11 +28,17 @@ export default function App() {
     return matchesName && matchesPrice;
   });
 
+  // Sort the filtered array
+  if (sortingPrice === "Low to High") {
+    filteredProducts.sort((a, b) => a.price - b.price);
+  } else if (sortingPrice === "High to Low") {
+    filteredProducts.sort((a, b) => b.price - a.price);
+  }
+
 
   const start = (currentPage - 1) * itemsPerPage;
   const end = start + itemsPerPage;
   const currentProducts = filteredProducts.slice(start, end);
-
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
 
   if (loading) {
@@ -67,6 +75,16 @@ export default function App() {
             <option value="101-200">101-200</option>
             <option value="201-300">201-300</option>
             <option value="301-400">301-400</option>
+          </select>
+
+          <select
+            value={sortingPrice}
+            onChange={(e) => setSortingPrice(e.target.value)} // Fixed typo
+            className="w-full sm:w-52 px-4 py-2 border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+          >
+            <option value="">Sort</option>
+            <option value="Low to High">Low to High</option>
+            <option value="High to Low">High to Low</option>
           </select>
         </div>
 
