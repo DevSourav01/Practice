@@ -1,17 +1,20 @@
 import useFetch from "./useFetch";
 import ProductCard from "./ProductCard";
-import { useState } from "react";
+import { useState} from "react";
 
 export default function App() {
   const { products, loading, error } = useFetch();
+
   const [search, setSearch] = useState("");
   const [price, setPrice] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const itemsPerPage = 10;
 
   const filteredProducts = products.filter((product) => {
     const matchesName = product.title
-      .trim()
       .toLowerCase()
-      .includes(search.trim().toLowerCase());
+      .includes(search.toLowerCase());
 
     const matchesPrice =
       price === "" ||
@@ -23,9 +26,20 @@ export default function App() {
     return matchesName && matchesPrice;
   });
 
-  if (loading)
-    return <p className="text-center text-lg mt-10">Product loading...</p>;
-  if (error) return <p className="text-center text-red-500 mt-10">{error}</p>;
+
+  const start = (currentPage - 1) * itemsPerPage;
+  const end = start + itemsPerPage;
+  const currentProducts = filteredProducts.slice(start, end);
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+  if (loading) {
+    return <h2 className="text-center text-xl mt-10">Loading...</h2>;
+  }
+
+  if (error) {
+    return <h2 className="text-center text-red-500 mt-10">{error}</h2>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-100 px-4 py-8">
@@ -34,21 +48,21 @@ export default function App() {
           Product List
         </h1>
 
-        <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-8">
           <input
+            type="text"
+            placeholder="Search product"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            type="text"
-            placeholder="Enter the product name..."
-            className="w-full sm:w-80 px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full sm:w-80 px-4 py-2 border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
           />
 
           <select
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            className="w-full sm:w-52 px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full sm:w-52 px-4 py-2 border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
           >
-            <option value="">Price</option>
+            <option value="">All Prices</option>
             <option value="10-100">10-100</option>
             <option value="101-200">101-200</option>
             <option value="201-300">201-300</option>
@@ -56,9 +70,9 @@ export default function App() {
           </select>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {filteredProducts.length > 0 ? (
-            filteredProducts.map((product) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {currentProducts.length > 0 ? (
+            currentProducts.map((product) => (
               <ProductCard
                 key={product.id}
                 title={product.title}
@@ -68,10 +82,34 @@ export default function App() {
             ))
           ) : (
             <p className="col-span-full text-center text-lg text-gray-500">
-              No products found.
+              No products found
             </p>
           )}
         </div>
+
+        {filteredProducts.length > 0 && (
+          <div className="mt-8 flex justify-center items-center gap-4">
+            <button
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow disabled:bg-gray-300 disabled:cursor-not-allowed"
+            >
+              Prev
+            </button>
+
+            <span className="text-gray-700 font-medium">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow disabled:bg-gray-300 disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
