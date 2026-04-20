@@ -1,6 +1,7 @@
 import useFetch from "./useFetch";
 import ProductCard from "./ProductCard";
-import { useState} from "react";
+import { useState } from "react";
+import useDebounce from "./useDebounce";
 
 export default function App() {
   const { products, loading, error } = useFetch();
@@ -9,14 +10,14 @@ export default function App() {
   const [price, setPrice] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [sortingPrice, setSortingPrice] = useState(""); // Fixed typo
-
+  const debounceSearch = useDebounce(search, 2000);
   const itemsPerPage = 10;
 
   //Filter first
   let filteredProducts = products.filter((product) => {
     const matchesName = product.title
       .toLowerCase()
-      .includes(search.toLowerCase());
+      .includes(debounceSearch.toLowerCase());
 
     const matchesPrice =
       price === "" ||
@@ -34,7 +35,6 @@ export default function App() {
   } else if (sortingPrice === "High to Low") {
     filteredProducts.sort((a, b) => b.price - a.price);
   }
-
 
   const start = (currentPage - 1) * itemsPerPage;
   const end = start + itemsPerPage;
